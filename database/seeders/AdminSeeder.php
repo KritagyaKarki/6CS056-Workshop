@@ -8,16 +8,21 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminSeeder extends Seeder
 {
+    /**
+     * Create (or update) the administrator account.
+     */
     public function run(): void
     {
-        User::updateOrCreate(
-            [
-                'email' => 'admin@example.com',
-            ],
+        // Search by email only, so running the seeder twice doesn't create a duplicate
+        $admin = User::updateOrCreate(
+            ['email' => 'admin@example.com'],
             [
                 'name' => 'Admin',
                 'password' => Hash::make('Admin@123'),
-                'role' => 'admin',
-            ]);
+            ]
+        );
+
+        // 'role' is not fillable (for security), so set it directly
+        $admin->forceFill(['role' => 'admin'])->save();
     }
 }

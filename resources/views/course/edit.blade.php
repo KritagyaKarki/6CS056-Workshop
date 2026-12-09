@@ -4,13 +4,8 @@
     <form action="{{ route('courses.update', $course) }}" method="POST">
         @csrf
         @method('PUT')
-
         @include('course._form')
-
-        <button type="submit" class="btn">
-            Update Course
-        </button>
-
-        <a href="{{ route('courses.index') }}">Cancel</a>
+        <button type="submit" class="btn">Update Course</button>
+        <a href="{{ route('courses.show', $course) }}">Cancel</a>
     </form>
 </x-layouts.app>

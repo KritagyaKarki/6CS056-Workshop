@@ -6,15 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::table('courses', function (Blueprint $table) {
             $table->foreignId('user_id')
-                  ->constrained('users')
-                  ->restrictOnDelete();
+                ->after('id')
+                ->constrained()
+                ->cascadeOnDelete();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::table('courses', function (Blueprint $table) {

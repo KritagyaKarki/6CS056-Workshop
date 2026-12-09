@@ -1,50 +1,48 @@
-<x-layouts.app>
+<x-layouts.app title="Register">
+    <div style="max-width: 420px; margin: 40px auto;">
+        <h1>Register</h1>
 
-    <h1>Register</h1>
+        <form method="POST" action="{{ url('/register') }}">
+            @csrf
 
-    @if ($errors->any())
-        @foreach ($errors->all() as $error)
-            <p style="color: red;">{{ $error }}</p>
-        @endforeach
-    @endif
+            <div style="margin-bottom: 15px;">
+                <label for="name">Name</label><br>
+                <input type="text" id="name" name="name" value="{{ old('name') }}"
+                       required autofocus style="width: 100%; padding: 8px;">
+                @error('name')
+                    <div style="color: #c0392b; font-size: 0.9em;">{{ $message }}</div>
+                @enderror
+            </div>
 
-    <form method="POST" action="{{ route('register.store') }}">
+            <div style="margin-bottom: 15px;">
+                <label for="email">Email</label><br>
+                <input type="email" id="email" name="email" value="{{ old('email') }}"
+                       required style="width: 100%; padding: 8px;">
+                @error('email')
+                    <div style="color: #c0392b; font-size: 0.9em;">{{ $message }}</div>
+                @enderror
+            </div>
 
-        @csrf
+            <div style="margin-bottom: 15px;">
+                <label for="password">Password</label><br>
+                <input type="password" id="password" name="password"
+                       required style="width: 100%; padding: 8px;">
+                @error('password')
+                    <div style="color: #c0392b; font-size: 0.9em;">{{ $message }}</div>
+                @enderror
+            </div>
 
-        <div>
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name"
-                   value="{{ old('name') }}" required>
-        </div>
+            <div style="margin-bottom: 15px;">
+                <label for="password_confirmation">Confirm Password</label><br>
+                <input type="password" id="password_confirmation" name="password_confirmation"
+                       required style="width: 100%; padding: 8px;">
+            </div>
 
-        <div>
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email"
-                   value="{{ old('email') }}" required>
-        </div>
+            <button type="submit" style="padding: 10px 20px;">Register</button>
+        </form>
 
-        <div>
-            <label for="password">Password</label>
-            <input type="password" id="password"
-                   name="password" required>
-        </div>
-
-        <div>
-            <label for="password_confirmation">
-                Confirm Password
-            </label>
-            <input type="password" id="password_confirmation"
-                   name="password_confirmation" required>
-        </div>
-
-        <button type="submit">Register</button>
-
-    </form>
-
-    <p>
-        Already have an account?
-        <a href="{{ route('login') }}">Login</a>
-    </p>
-
+        <p style="margin-top: 15px;">
+            Already have an account? <a href="{{ url('/login') }}">Log in</a>
+        </p>
+    </div>
 </x-layouts.app>
