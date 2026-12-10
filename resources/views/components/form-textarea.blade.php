@@ -1,7 +1,10 @@
 @props(['name', 'label', 'value' => ''])
 
 <div class="form-group">
-    <label for="{{ $name }}">{{ $label }}</label>
+
+    <label for="{{ $name }}">
+        {{ $label }}
+    </label>
 
     <textarea
         id="{{ $name }}"
@@ -12,4 +15,5 @@
     @error($name)
         <p class="error">{{ $message }}</p>
     @enderror
+
 </div>

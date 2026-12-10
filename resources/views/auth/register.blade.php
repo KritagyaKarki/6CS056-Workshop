@@ -1,50 +1,87 @@
-<x-layouts.app>
+<x-layouts.app title="Register">
 
-    <h1>Register</h1>
+    <div class="max-w-md mx-auto mt-10">
 
-    @if ($errors->any())
-        @foreach ($errors->all() as $error)
-            <p style="color: red;">{{ $error }}</p>
-        @endforeach
-    @endif
+        <h1 class="text-2xl font-bold mb-5">
+            Register
+        </h1>
 
-    <form method="POST" action="{{ route('register.store') }}">
+        <form action="/register" method="POST">
 
-        @csrf
+            @csrf
 
-        <div>
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name"
-                   value="{{ old('name') }}" required>
-        </div>
+            <div class="mb-4">
+                <label>Name</label>
 
-        <div>
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email"
-                   value="{{ old('email') }}" required>
-        </div>
+                <input
+                    type="text"
+                    name="name"
+                    value="{{ old('name') }}"
+                    class="border p-2 w-full"
+                    required
+                >
 
-        <div>
-            <label for="password">Password</label>
-            <input type="password" id="password"
-                   name="password" required>
-        </div>
+                @error('name')
+                    <p class="text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <div>
-            <label for="password_confirmation">
-                Confirm Password
-            </label>
-            <input type="password" id="password_confirmation"
-                   name="password_confirmation" required>
-        </div>
+            <div class="mb-4">
+                <label>Email</label>
 
-        <button type="submit">Register</button>
+                <input
+                    type="email"
+                    name="email"
+                    value="{{ old('email') }}"
+                    class="border p-2 w-full"
+                    required
+                >
 
-    </form>
+                @error('email')
+                    <p class="text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
 
-    <p>
-        Already have an account?
-        <a href="{{ route('login') }}">Login</a>
-    </p>
+            <div class="mb-4">
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    class="border p-2 w-full"
+                    required
+                >
+
+                @error('password')
+                    <p class="text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="mb-4">
+                <label>Confirm Password</label>
+
+                <input
+                    type="password"
+                    name="password_confirmation"
+                    class="border p-2 w-full"
+                    required
+                >
+            </div>
+
+            <button
+                type="submit"
+                class="bg-blue-500 text-white p-2 rounded"
+            >
+                Register
+            </button>
+
+        </form>
+
+        <p class="mt-4">
+            Already have an account?
+            <a href="/login" class="text-blue-500">Login</a>
+        </p>
+
+    </div>
 
 </x-layouts.app>

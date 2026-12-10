@@ -1,36 +1,60 @@
-<x-layouts.app>
+<x-layouts.app title="Login">
 
-    <h1>Login</h1>
+    <div class="max-w-md mx-auto mt-10">
 
-    @if ($errors->any())
-        @foreach ($errors->all() as $error)
-            <p style="color: red;">{{ $error }}</p>
-        @endforeach
-    @endif
+        <h1 class="text-2xl font-bold mb-5">
+            Login
+        </h1>
 
-    <form method="POST" action="{{ route('login.store') }}">
+        <form action="/login" method="POST">
 
-        @csrf
+            @csrf
 
-        <div>
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email"
-                   value="{{ old('email') }}" required>
-        </div>
+            <div class="mb-4">
+                <label>Email</label>
 
-        <div>
-            <label for="password">Password</label>
-            <input type="password" id="password"
-                   name="password" required>
-        </div>
+                <input
+                    type="email"
+                    name="email"
+                    value="{{ old('email') }}"
+                    class="border p-2 w-full"
+                    required
+                >
 
-        <button type="submit">Login</button>
+                @error('email')
+                    <p class="text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
 
-    </form>
+            <div class="mb-4">
+                <label>Password</label>
 
-    <p>
-        Don't have an account?
-        <a href="{{ route('register') }}">Register</a>
-    </p>
+                <input
+                    type="password"
+                    name="password"
+                    class="border p-2 w-full"
+                    required
+                >
+
+                @error('password')
+                    <p class="text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <button
+                type="submit"
+                class="bg-blue-500 text-white p-2 rounded"
+            >
+                Login
+            </button>
+
+        </form>
+
+        <p class="mt-4">
+            Don't have an account?
+            <a href="/register" class="text-blue-500">Register</a>
+        </p>
+
+    </div>
 
 </x-layouts.app>

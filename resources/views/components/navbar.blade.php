@@ -1,27 +1,30 @@
-<nav>
-    <a href="{{ url('/') }}">Training Institute</a>
+<nav class="navbar">
+    <a href="{{ url('/') }}" class="brand">Training Institute</a>
+    <div>
+        @auth
+            <a href="{{ route('students.index') }}"
+               class="{{ request()->routeIs('students.*') ? 'active' : '' }}">
+                Students
+            </a>
+            <a href="{{ route('courses.index') }}"
+               class="{{ request()->routeIs('courses.*') ? 'active' : '' }}">
+                Courses
+            </a>
+            <form action="/logout" method="POST" class="inline-form">
+                @csrf
+                <button type="submit" class="btn">Log Out</button>
+            </form>
+        @endauth
 
-    @guest
-
-        <a href="{{ route('register') }}">Register</a>
-
-        <a href="{{ route('login') }}">Login</a>
-
-    @endguest
-
-    @auth
-
-        <a href="{{ route('courses.index') }}">Courses</a>
-
-        <a href="{{ route('students.index') }}">Students</a>
-
-        <span>Welcome, {{ Auth::user()->name }}</span>
-
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-
-            <button type="submit">Logout</button>
-        </form>
-
-    @endauth
+        @guest
+            <a href="/register"
+               class="{{ request()->is('register') ? 'active' : '' }}">
+                Register
+            </a>
+            <a href="{{ route('login') }}"
+               class="{{ request()->routeIs('login') ? 'active' : '' }}">
+                Login
+            </a>
+        @endguest
+    </div>
 </nav>
