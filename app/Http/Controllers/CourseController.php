@@ -3,20 +3,58 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
+    /**
+     * Admin sees every course; a normal user sees only their own.
+     */
     public function index(Request $request)
     {
-        $courses = $request->user()->role === 'admin'
-            ? Course::latest()->get()
-            : $request->user()->courses()->latest()->get();
+        $user = $request->user();
 
-        return view('course.list', [
-            'courses' => $courses
+        $courses = $user->isAdmin()
+            ? Course::with('user')->latest()->get()
+            : $user->courses()->with('user')->latest()->get();
+
+        return view('course.list', ['courses' => $courses]);
+    }
+
+    /**
+     * Workshop 5: search courses by name and return them as JSON.
+     * Example: GET /courses/search?search=laravel
+     */
+    public function search(Request $request): JsonResponse
+    {
+        // 1. Extract the search parameter (empty string if not given)
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+
+        // 2 + 3. Build the query, keeping the same authorization rule as index():
+        //         admin searches all courses, a normal user only their own
+        $user = $request->user();
+        $query = $user->isAdmin()
+            ? Course::query()
+            : $user->courses();
+
+        // 4. Only courses whose name contains the search term
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        $courses = $query
+            ->latest()
+            ->get(['id', 'name', 'duration', 'fee', 'difficulty', 'is_active']);
+
+        // 5. Return the matching courses as JSON
+        return response()->json([
+            'courses' => $courses,
         ]);
     }
 
@@ -25,13 +63,17 @@ class CourseController extends Controller
         return view('course.create');
     }
 
+    /**
+     * The owner is always the logged-in user, never a value from the form.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate($this->rules());
 
         $course = $request->user()->courses()->create($validated);
 
-        return redirect()->route('courses.index')
+        return redirect()
+            ->route('courses.index')
             ->with('success', "Course {$course->name} created successfully!");
     }
 
@@ -39,29 +81,24 @@ class CourseController extends Controller
     {
         Gate::authorize('manage-course', $course);
 
-        return view('course.detail', [
-            'course' => $course
-        ]);
+        return view('course.detail', ['course' => $course]);
     }
 
     public function edit(Course $course)
     {
         Gate::authorize('manage-course', $course);
 
-        return view('course.edit', [
-            'course' => $course
-        ]);
+        return view('course.edit', ['course' => $course]);
     }
 
     public function update(Request $request, Course $course)
     {
         Gate::authorize('manage-course', $course);
 
-        $validated = $request->validate($this->rules());
+        $course->update($request->validate($this->rules()));
 
-        $course->update($validated);
-
-        return redirect()->route('courses.show', $course)
+        return redirect()
+            ->route('courses.show', $course)
             ->with('success', 'Course updated successfully!');
     }
 
@@ -71,22 +108,23 @@ class CourseController extends Controller
 
         $course->delete();
 
-        return redirect()->route('courses.index')
+        return redirect()
+            ->route('courses.index')
             ->with('success', 'Course deleted successfully!');
     }
 
+    /**
+     * Validation rules. Note: there is no 'user_id' rule, so it can never come from the browser.
+     */
     private function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'duration' => 'required|integer|min:1',
-            'fee' => 'required|numeric|min:0',
-            'difficulty' => [
-                'required',
-                Rule::in(['Easy', 'Medium', 'Hard']),
-            ],
-            'is_active' => 'boolean',
+            'name'        => 'required|string|max:255',
+            'description' => 'nullable|string|max:1000',
+            'duration'    => 'required|integer|min:1',
+            'fee'         => 'required|numeric|min:0',
+            'difficulty'  => ['required', Rule::in(['Easy', 'Medium', 'Hard'])],
+            'is_active'   => 'boolean',
         ];
     }
 }

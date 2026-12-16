@@ -19,11 +19,14 @@ class Course extends Model
     {
         return [
             'is_active' => 'boolean',
-            'fee' => 'decimal:2',
+            'fee'       => 'decimal:2',
         ];
     }
 
-    public function user()
+        /**
+     * A course belongs to the user who created it.
+     */
+    public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class);
     }
